@@ -7,4 +7,8 @@ app.use(express.json());
 // Rotas
 app.use('/tasks', tasksRoutes);
 
+app.get("/", function (req, res) {
+  return res.json({ message: "API is running" });
+});
+
 export default app;

@@ -1,108 +1,56 @@
 # LLM Summarizer API
 
-Este projeto é uma API Node.js desenvolvida com TypeScript e Express, que permite aos usuários submeter textos e receber resumos gerados por um serviço Python utilizando LangChain.
-O resumo gerado é salvo com o texto original e a versao resumida e traduzido conforme o idioma solicitado pelo usuário.
+Este projeto consiste numa solução Full-Stack para sumarização e tradução de textos. A arquitetura utiliza uma API Node.js para gestão de tarefas e persistência de dados, integrada a um microserviço Python que processa os textos através de modelos de linguagem (LLMs).
+
+## Tecnologias e Decisões Técnicas
+
+* **Node.js & TypeScript**: Utilizados para garantir a tipagem estrita na gestão das tarefas e na persistência em sistema de arquivos de texto .JSON.
+* **Python & FastAPI**: Escolhidos pela alta performance e facilidade de integração com bibliotecas de Inteligência Artificial.
+* **LangChain & Hugging Face**: Implementação de ChatPromptTemplate para separar instruções de sistema (System) e entrada de utilizador (Human), garantindo maior controle sobre o comportamento do modelo.
+* **Arquitetura de Modelos**: O sistema foi configurado com suporte a modelos instrucionais (Instruct-tuned) e adaptado para lidar com respostas em formato de chat ou texto puro, garantindo robustez caso o provedor de inferência altere o formato de saída.
 
 ## Estrutura do Projeto
 
-- **node-api/**: Contém a implementação da API Node.js.
-  - **src/**: Contém o código-fonte da API.
-    - **app.ts**: Ponto de entrada da aplicação.
-    - **index.ts**: Inicia o servidor.
-    - **routes/**: Define as rotas da API.
-      - **tasksRoutes.ts**: Gerencia as rotas relacionadas a tarefas.
-    - **repositories/**: Gerencia as tarefas em memória.
-      - **tasksRepository.ts**: Implementa a lógica de armazenamento de tarefas.
-- **python-llm/**: Contém a implementação do serviço Python.
-  - **app/**: Contém o código-fonte do serviço Python.
-    - **main.py**: Ponto de entrada da aplicação FastAPI.
-    - **services/**: Implementa a lógica de resumo de texto.
-      - **llm_service.py**: Interage com LangChain para gerar resumos.
+* **node-api/**: API principal responsável pelas rotas e armazenamento.
+* **python-llm/**: Serviço de processamento de linguagem natural.
+* **tasks.json**: Arquivo de persistência local para armazenamento das tarefas processadas.
 
-## Environment
+## Configuração do Ambiente
 
-**HF_TOKEN**: Token de acesso ao Hugging Face(https://huggingface.co/settings/tokens). Caso não tenha, crie uma conta e gere um token(gratuito).
+### 1. Requisitos
+* Node.js v18 ou superior.
+* Python 3.10 ou superior.
 
-## Como Executar
+### 2. Variáveis de Ambiente
+Crie os arquivos .env conforme abaixo:
 
-1. Clone o repositório.
-2. Navegue até o diretório do projeto.
-3. Instale as dependências dos projetos Node.js e Python:
-   ```bash
-   ./setup.sh install-node
-   ./setup.sh install-python
-   ```
-4. Inicie a API Node.js e o serviço Python:
-   ```bash
-   ./setup.sh start-node
-   ./setup.sh start-python
-   ```
-5. A API estará disponível em `http://localhost:3005`.
+**node-api/.env**
+PORT=3005
 
-## Endpoints
+**python-llm/.env**
+HF_TOKEN=seu_token_aqui
 
-- POST **/tasks**: Cria uma nova tarefa com o texto a ser resumido.
-- GET **/tasks**: Lista todas as tarefas criadas.
+## Como Executar 
+**Backend Python**
 
-# Tarefas a serem realizadas
+cd python-llm
+pip install -r requirements.txt
+python app/main.py
 
-### No projeto Node.js
+**Backend Node.js**
 
-- No POST **/tasks**, a API deve receber um texto e um idioma e enviar para o serviço Python para gerar o resumo no idioma solicitado.
+cd node-api
+npm install
+npm run dev
 
-  #### Parâmetros que devem ser recebidos pela API:
+## Endpoints da API (Porta 3005) Método - Endpoint - Descrição
 
-  - `text`: Texto a ser resumido.
-  - `lang`: Idioma para qual o texto original deve ser traduzido.
+POST - /tasks - Cria um resumo traduzido. Requer text e lang (pt, en, es).
 
-  #### Idiomas suportados:
+GET - /tasks - Retorna a lista completa de tarefas guardadas.
 
-  - `pt`: Português.
-  - `en`: Inglês.
-  - `es`: Espanhol.
-  - Caso o idioma não seja suportado, retornar um erro com status 400 e a mensagem "Language not supported".
+GET - /tasks/:id - Retorna os detalhes de uma tarefa específica por ID.
 
-- Deve ser possível acessar o resumo de uma tarefa através do endpoint GET **/tasks/:id**.
+DELETE - /tasks/:id - Remove uma tarefa específica do banco de dados.
 
-  ### Deve retornar um JSON com as propriedades:
-
-  - `id`: Identificador da tarefa.
-  - `text`: Texto original.
-  - `summary`: Resumo gerado pelo serviço Python.
-  - `lang`: Idioma para qual o texto foi traduzido(solicitado pelo usuário).
-
-- Deve ser possível remover uma tarefa através do endpoint DELETE **/tasks/:id**.
-- Persistir as informações das tarefas em um arquivo JSON.
-
-### No projeto Python
-
-- Implementar a lógica de resumo de texto utilizando LangChain(Prompt) no idioma solicitado.
-  ### O resumo deve ser retornado em formato JSON, com a propriedades:
-  - `summary`: Resumo gerado.
-
-## Em ambos os projetos
-
-- Deve possuir uma rota inicial(/) que retorne um JSON com a propriedade `message` contendo a mensagem "API is running".
-
-### Observações
-
-- Após a conclusão, suba o projeto no seu repositório pessoal e envie o link para o recrutador.
-- Caso tenha alguma dúvida, entre em contato com o recrutador.
-
-## Texto de Exemplo
-
-```
-Diagnósticos médicos e decisões jurídicas: o papel da IA
-A justiça e a Medicina são considerados campos de alto risco. Neles é mais urgente do que em qualquer outra área estabelecer sistemas para que os humanos tenham sempre a decisão final.
-
-Os especialistas em IA trabalham para garantir a confiança dos usuários, para que o sistema seja transparente, que proteja as pessoas e que os humanos estejam no centro das decisões.
-
-Aqui entra em jogo o desafio do "doutor centauro". Centauros são modelos híbridos de algoritmo que combinam análise formal de máquina e intuição humana.
-
-Um "médico centauro + um sistema de IA" melhora as decisões que os humanos tomam por conta própria e que os sistemas de IA tomam por conta própria.
-
-O médico sempre será quem aperta o botão final; e o juiz quem determina se uma sentença é justa.
-```
-FONTE: https://www.bbc.com/portuguese/articles/c2kx2e74jyxo
-
-# Desejamos um bom desafio! 🚀
+DELETE - /tasks - Remove todas as tarefas cadastradas (limpeza total).

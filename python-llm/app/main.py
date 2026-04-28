@@ -11,13 +11,19 @@ from services.llm_service import LLMService
 app = FastAPI()
 llm_service = LLMService()
 
-
 class TextData(BaseModel):
     text: str
+    lang: str
 
+@app.get("/")
+async def health_check():
+    return {"message": "API is running"}
 
 @app.post("/summarize")
 async def summarize(data: TextData):
-    text = data.text
-    llm_service.summarize_text(text)
-    return "OK"
+    summary = llm_service.summarize_text(data.text, data.lang)
+    return {"summary": summary}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

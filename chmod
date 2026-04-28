@@ -1,0 +1,3 @@
+      PID    PPID    PGID     WINPID   TTY         UID    STIME COMMAND
+     2058    2009    2058      16036  cons0     197609 19:30:08 /usr/bin/PS
+     2009       1    2009       7996  cons0     197609 19:29:59 /usr/bin/bash
